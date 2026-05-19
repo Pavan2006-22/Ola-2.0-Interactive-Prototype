@@ -1,0 +1,1446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ola Electric 2.0 — Recovery Platform</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+:root{
+  --k:#0A0A0A;--s:#141414;--s2:#1E1E1E;--bd:#2A2A2A;
+  --g:#73C41D;--gd:#5A9A15;--gl:#EFF9DE;--gm:#B8E07A;
+  --r:#D0021B;--a:#F5A623;--al:#FFF8E8;
+  --w:#FFFFFF;--g1:#F8F8F8;--g2:#EFEFEF;--g3:#E0E0E0;
+  --g4:#B0B0B0;--g5:#777;--g7:#333;
+  --font:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  --rad:10px;--radl:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:var(--font);background:var(--g1);color:var(--k);}
+input[type=range]{accent-color:var(--g);width:100%;}
+
+/* TOAST */
+#toast-container{position:fixed;top:64px;right:16px;z-index:9999;display:flex;flex-direction:column;gap:8px;pointer-events:none;}
+.toast{background:var(--k);color:var(--w);padding:12px 16px;border-radius:10px;font-size:12px;font-weight:700;border-left:4px solid var(--g);min-width:260px;max-width:340px;pointer-events:auto;animation:toastIn .25s ease;box-shadow:0 4px 20px rgba(0,0,0,.5);display:flex;align-items:flex-start;gap:10px;line-height:1.5;}
+.toast.toast-r{border-left-color:var(--r);}
+.toast.toast-a{border-left-color:var(--a);}
+.toast-icon{font-size:15px;flex-shrink:0;margin-top:1px;}
+.toast-out{animation:toastOut .25s ease forwards;}
+@keyframes toastIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+@keyframes toastOut{from{opacity:1;transform:translateX(0)}to{opacity:0;transform:translateX(20px)}}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:8000;display:flex;align-items:center;justify-content:center;animation:fadeIn .2s ease;}
+.modal-overlay.hidden{display:none;}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal-box{background:var(--w);border-radius:16px;padding:28px;width:440px;max-width:95vw;max-height:90vh;overflow-y:auto;position:relative;}
+.modal-title{font-size:18px;font-weight:900;margin-bottom:4px;}
+.modal-sub{font-size:12px;color:var(--g5);margin-bottom:20px;}
+.modal-close{position:absolute;top:16px;right:16px;border:none;background:none;font-size:22px;cursor:pointer;color:var(--g5);line-height:1;}
+.mf-label{font-size:11px;font-weight:800;color:var(--g7);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;margin-top:14px;}
+.mf-label:first-of-type{margin-top:0;}
+.mf-input{width:100%;padding:10px 12px;border:1.5px solid var(--g3);border-radius:8px;font-size:13px;font-family:var(--font);outline:none;transition:border-color .15s;}
+.mf-input:focus{border-color:var(--g);}
+.mf-select{width:100%;padding:10px 12px;border:1.5px solid var(--g3);border-radius:8px;font-size:13px;font-family:var(--font);outline:none;background:var(--w);cursor:pointer;}
+.mf-select:focus{border-color:var(--g);}
+.mf-row{display:flex;gap:10px;}
+.mf-row .mf-input{flex:1;}
+.modal-actions{display:flex;gap:10px;margin-top:20px;}
+.mab{flex:1;padding:12px;border-radius:8px;font-size:13px;font-weight:800;cursor:pointer;font-family:var(--font);border:none;}
+.mab-g{background:var(--g);color:var(--k);}
+.mab-o{background:transparent;border:1.5px solid var(--g3);color:var(--g7);}
+
+/* AGENT PICKER */
+.agent-picker{position:absolute;background:var(--w);border:1.5px solid var(--g3);border-radius:12px;box-shadow:0 8px 32px rgba(0,0,0,.18);z-index:7000;min-width:220px;overflow:hidden;}
+.ap-item{padding:11px 16px;font-size:12px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:10px;transition:background .1s;}
+.ap-item:hover{background:var(--g1);}
+.ap-av{width:26px;height:26px;border-radius:50%;background:var(--g);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:900;color:var(--k);flex-shrink:0;}
+.ap-av-r{background:#3B82F6;}
+.ap-av-a{background:var(--a);}
+
+/* NAV */
+.nav{background:var(--k);height:54px;display:flex;align-items:center;padding:0 24px;gap:20px;position:sticky;top:0;z-index:200;}
+.logo-wrap{display:flex;flex-direction:column;gap:2px;}
+.logo-wrap span{font-size:15px;font-weight:900;color:var(--w);letter-spacing:.1em;}
+.logo-line{height:2px;background:var(--r);border-radius:1px;}
+.nav-div{width:1px;height:22px;background:#333;}
+.nav-sub{font-size:11px;color:var(--g);font-weight:700;letter-spacing:.04em;}
+.ntabs{display:flex;gap:2px;background:#1A1A1A;border-radius:8px;padding:3px;margin-left:auto;}
+.nt{padding:6px 16px;font-size:12px;font-weight:700;color:#666;border:none;background:transparent;border-radius:6px;cursor:pointer;font-family:var(--font);transition:all .15s;white-space:nowrap;}
+.nt:hover{color:var(--w);}
+.nt.on{background:var(--g);color:var(--k);}
+
+.tab{animation:fu .2s ease;}
+@keyframes fu{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* TAB 1 */
+.hub{display:flex;height:calc(100vh - 54px);overflow:hidden;background:var(--g1);}
+.hub-sb{width:210px;flex-shrink:0;background:var(--k);display:flex;flex-direction:column;overflow-y:auto;}
+.sb-logo{padding:16px 16px 8px;border-bottom:1px solid #1A1A1A;}
+.sb-page{font-size:13px;font-weight:800;color:var(--w);}
+.sb-tagline{font-size:10px;color:#444;margin-top:2px;}
+.sb-sec{padding:14px 16px 4px;font-size:9px;font-weight:800;color:#444;text-transform:uppercase;letter-spacing:.09em;}
+.sbi{display:flex;align-items:center;gap:9px;padding:9px 16px;font-size:12px;font-weight:700;color:#666;cursor:pointer;border-left:3px solid transparent;transition:all .12s;}
+.sbi:hover{color:var(--w);background:#111;}
+.sbi.act{color:var(--w);border-left-color:var(--g);background:#111;}
+.sbi i{font-size:15px;}
+.sbi-badge{margin-left:auto;font-size:10px;padding:2px 7px;border-radius:20px;font-weight:800;}
+.bb-r{background:#2A0808;color:var(--r);}
+.bb-a{background:#2A1E00;color:var(--a);}
+.bb-g{background:#0A1F00;color:var(--g);}
+.bb-n{background:#222;color:#666;}
+.hub-main{flex:1;overflow:hidden;display:flex;flex-direction:column;}
+.hub-stats{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--g3);}
+.hst{background:var(--w);padding:14px 20px;border-right:1px solid var(--g3);}
+.hst:last-child{border-right:none;}
+.hst-n{font-size:28px;font-weight:900;line-height:1;}
+.hst-l{font-size:10px;color:var(--g5);text-transform:uppercase;letter-spacing:.06em;font-weight:700;margin-top:3px;}
+.hst-s{font-size:11px;color:var(--g4);margin-top:4px;}
+.hub-content{flex:1;overflow:hidden;display:flex;}
+.ticket-area{flex:1;overflow-y:auto;padding:16px;}
+.ta-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.ta-title{font-size:14px;font-weight:800;}
+.ta-count{font-size:12px;color:var(--g5);font-weight:600;}
+.ta-btns{display:flex;gap:8px;}
+.tbtn{font-size:11px;padding:6px 14px;border-radius:6px;border:1px solid var(--g3);background:var(--w);cursor:pointer;font-weight:700;font-family:var(--font);}
+.tbtn:hover{border-color:var(--g);}
+.tbtn-g{background:var(--g);border-color:var(--g);color:var(--k);}
+.tkt-table{width:100%;border-collapse:collapse;background:var(--w);border-radius:var(--rad);overflow:hidden;border:1px solid var(--g3);}
+.tkt-table thead th{background:var(--g1);padding:10px 14px;font-size:10px;font-weight:800;color:var(--g5);text-align:left;text-transform:uppercase;letter-spacing:.06em;border-bottom:1px solid var(--g3);}
+.tkt-table tbody tr{border-bottom:1px solid var(--g2);cursor:pointer;transition:background .1s;}
+.tkt-table tbody tr:hover{background:#F5FCF0;}
+.tkt-table tbody tr.sel{background:#EFF9DE;}
+.tkt-table tbody tr:last-child{border-bottom:none;}
+.tkt-table tbody td{padding:12px 14px;font-size:12px;vertical-align:middle;}
+.pd{width:8px;height:8px;border-radius:50%;}
+.pd-c{background:var(--r);box-shadow:0 0 6px var(--r);}
+.pd-h{background:var(--a);}
+.pd-m{background:#3B82F6;}
+.pd-l{background:var(--g);}
+.sla{font-size:12px;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:.02em;}
+.sla-ok{color:var(--gd);}
+.sla-warn{color:var(--a);}
+.sla-breach{color:var(--r);}
+.sp{font-size:10px;padding:3px 9px;border-radius:20px;font-weight:800;}
+.sp-o{background:#FFF1F1;color:var(--r);}
+.sp-p{background:#FFF8E0;color:#7a4900;}
+.sp-d{background:#EFFFDF;color:var(--gd);}
+.sp-e{background:#FFF1F1;color:var(--r);border:1px solid #f4a0a0;}
+.agent-chip{display:flex;align-items:center;gap:6px;}
+.ac-av{width:22px;height:22px;border-radius:50%;background:var(--g);display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:900;color:var(--k);}
+.tdp{width:0;overflow:hidden;transition:width .22s ease;background:var(--w);border-left:1px solid var(--g3);flex-shrink:0;}
+.tdp.open{width:340px;overflow-y:auto;}
+.tdp-inner{padding:20px;min-width:340px;}
+.tdp-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;}
+.tdp-close{border:none;background:none;cursor:pointer;color:var(--g5);font-size:20px;line-height:1;padding:0;}
+.tdp-tid{font-size:10px;font-weight:800;color:var(--g5);margin-bottom:4px;}
+.tdp-issue{font-size:15px;font-weight:800;margin-bottom:14px;line-height:1.4;}
+.meta-table{width:100%;font-size:12px;margin-bottom:16px;}
+.meta-table td{padding:5px 0;vertical-align:top;}
+.meta-table td:first-child{color:var(--g5);font-weight:700;width:76px;}
+.meta-table td:last-child{font-weight:600;}
+.tl{margin-top:4px;}
+.tl-hdr{font-size:10px;font-weight:800;color:var(--g5);text-transform:uppercase;letter-spacing:.07em;margin-bottom:12px;}
+.tl-item{display:flex;gap:10px;margin-bottom:14px;}
+.tl-dot{width:8px;height:8px;border-radius:50%;margin-top:5px;flex-shrink:0;}
+.tl-dot-g{background:var(--g);}
+.tl-dot-gray{background:var(--g3);}
+.tl-txt{font-size:12px;color:var(--g7);line-height:1.6;}
+.tl-time{font-size:10px;color:var(--g4);margin-top:2px;}
+.tdp-actions{display:flex;flex-direction:column;gap:8px;padding-top:16px;border-top:1px solid var(--g2);margin-top:16px;position:relative;}
+.tda{padding:10px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;font-family:var(--font);border:none;width:100%;text-align:left;transition:opacity .15s;}
+.tda:hover{opacity:.85;}
+.tda-g{background:var(--g);color:var(--k);}
+.tda-o{background:transparent;border:1.5px solid var(--g3);color:var(--g7);}
+.tda-r{background:transparent;border:1.5px solid var(--r);color:var(--r);}
+
+/* TAB 2 */
+.batt-bg{background:var(--k);min-height:calc(100vh - 54px);padding:24px;}
+.batt-grid{display:grid;grid-template-columns:380px 1fr;gap:20px;max-width:920px;margin:0 auto;}
+.batt-card{background:var(--s);border-radius:20px;padding:22px;border:1px solid var(--bd);}
+.batt-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:18px;}
+.batt-vehicle{font-size:14px;font-weight:800;color:var(--w);}
+.batt-reg{font-size:11px;color:#444;margin-top:2px;}
+.live-ind{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--g);font-weight:800;}
+.ldot{width:6px;height:6px;border-radius:50%;background:var(--g);animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.gauge-area{text-align:center;margin-bottom:18px;}
+.gauge-stat{font-size:11px;color:#444;margin-top:4px;}
+.batt-readings{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:18px;}
+.br-item{background:var(--s2);border-radius:10px;padding:12px 8px;text-align:center;border:1px solid var(--bd);}
+.br-val{font-size:20px;font-weight:900;color:var(--w);}
+.br-lbl{font-size:9px;color:#444;font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-top:3px;}
+.batt-odo{margin-bottom:16px;}
+.bsl{display:flex;justify-content:space-between;font-size:11px;color:#444;margin-bottom:5px;font-weight:700;}
+.charge-hist{border-top:1px solid var(--bd);padding-top:14px;}
+.ch-hdr{font-size:10px;font-weight:800;color:#444;text-transform:uppercase;letter-spacing:.07em;margin-bottom:10px;}
+.ch-row{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--bd);}
+.ch-row:last-child{border-bottom:none;}
+.ch-date{font-size:10px;color:#444;width:52px;flex-shrink:0;}
+.ch-dur{font-size:10px;color:#444;width:40px;flex-shrink:0;}
+.ch-btrack{flex:1;height:5px;background:var(--s2);border-radius:3px;overflow:hidden;}
+.ch-bfill{height:100%;border-radius:3px;background:var(--g);}
+.ch-pct{font-size:11px;font-weight:800;color:var(--w);width:30px;text-align:right;}
+.dark-card{background:var(--s);border-radius:var(--rad);border:1px solid var(--bd);padding:18px;}
+.dc-title{font-size:10px;font-weight:800;color:#555;text-transform:uppercase;letter-spacing:.08em;margin-bottom:14px;}
+.dg-row{display:flex;align-items:center;gap:10px;margin-bottom:9px;}
+.dg-row:last-child{margin-bottom:0;}
+.dg-label{font-size:11px;color:#555;width:100px;flex-shrink:0;}
+.dg-track{flex:1;height:8px;background:var(--s2);border-radius:4px;overflow:hidden;}
+.dg-fill{height:100%;border-radius:4px;transition:width .4s ease;}
+.dg-val{font-size:11px;font-weight:800;color:var(--w);width:32px;text-align:right;}
+.tip-item{display:flex;gap:9px;padding:10px;background:var(--s2);border-radius:8px;margin-bottom:8px;border:1px solid var(--bd);font-size:11px;color:#666;line-height:1.6;align-items:flex-start;}
+.tip-item:last-child{margin-bottom:0;}
+.ti-g{color:var(--g);font-size:14px;flex-shrink:0;}
+.ti-a{color:var(--a);font-size:14px;flex-shrink:0;}
+.batt-right{display:flex;flex-direction:column;gap:14px;}
+.degradation-chart-wrap{position:relative;height:150px;}
+.toggle-row{display:flex;align-items:center;justify-content:space-between;margin-top:10px;padding:8px 10px;background:var(--s2);border-radius:8px;border:1px solid var(--bd);}
+.toggle-label{font-size:11px;color:#888;font-weight:700;}
+.toggle-switch{position:relative;width:36px;height:20px;cursor:pointer;}
+.toggle-switch input{opacity:0;width:0;height:0;position:absolute;}
+.ts-track{position:absolute;inset:0;background:#333;border-radius:20px;transition:background .2s;}
+.ts-thumb{position:absolute;top:3px;left:3px;width:14px;height:14px;background:var(--w);border-radius:50%;transition:transform .2s;}
+.toggle-switch input:checked ~ .ts-track{background:var(--g);}
+.toggle-switch input:checked ~ .ts-thumb{transform:translateX(16px);}
+.book-btn{width:100%;margin-top:10px;padding:10px;background:transparent;border:1.5px solid var(--g);color:var(--g);border-radius:8px;font-size:12px;font-weight:800;cursor:pointer;font-family:var(--font);transition:all .15s;}
+.book-btn:hover{background:var(--g);color:var(--k);}
+
+/* TAB 3 */
+.range-bg{background:var(--g1);min-height:calc(100vh - 54px);padding:24px;}
+.range-wrap{max-width:980px;margin:0 auto;}
+.range-grid{display:grid;grid-template-columns:340px 1fr;gap:22px;}
+.white-card{background:var(--w);border-radius:var(--radl);border:1px solid var(--g3);padding:22px;}
+.wc-title{font-size:19px;font-weight:900;margin-bottom:3px;}
+.wc-sub{font-size:12px;color:var(--g5);margin-bottom:20px;}
+.is-lbl{font-size:10px;font-weight:800;color:var(--g7);text-transform:uppercase;letter-spacing:.07em;margin-bottom:8px;margin-top:16px;}
+.is-lbl:first-of-type{margin-top:0;}
+.togs{display:flex;gap:6px;flex-wrap:wrap;}
+.tog{padding:7px 14px;border-radius:20px;border:1.5px solid var(--g3);background:var(--w);font-size:12px;font-weight:700;cursor:pointer;transition:all .12s;font-family:var(--font);color:var(--g7);}
+.tog:hover{border-color:var(--gd);color:var(--gd);}
+.tog.sel{background:var(--g);border-color:var(--g);color:var(--k);}
+.range-results{display:flex;flex-direction:column;gap:14px;}
+.rr-hero{background:var(--k);border-radius:var(--radl);padding:26px;text-align:center;}
+.rr-eyebrow{font-size:11px;font-weight:800;color:#555;text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px;}
+.rr-big{font-size:88px;font-weight:900;color:var(--g);line-height:1;transition:all .3s;}
+.rr-unit{font-size:22px;color:#444;font-weight:700;}
+.rr-divider{height:1px;background:var(--bd);margin:14px 0;}
+.rr-compare{display:flex;justify-content:center;gap:28px;}
+.rrc-item{text-align:center;}
+.rrc-val{font-size:18px;font-weight:900;}
+.rrc-lbl{font-size:10px;color:#555;margin-top:2px;font-weight:600;}
+.rrc-claimed{color:#333;}
+.rrc-real{color:var(--g);}
+.rb-card{background:var(--w);border-radius:var(--radl);border:1px solid var(--g3);padding:18px;}
+.rb-title{font-size:13px;font-weight:800;margin-bottom:12px;}
+.rb-row{display:flex;align-items:center;gap:10px;margin-bottom:9px;}
+.rb-row:last-child{margin-bottom:0;}
+.rb-lbl{font-size:11px;color:var(--g7);width:116px;flex-shrink:0;font-weight:600;}
+.rb-track{flex:1;height:10px;background:var(--g2);border-radius:5px;overflow:hidden;}
+.rb-fill{height:100%;border-radius:5px;transition:width .5s ease;}
+.rb-val{font-size:12px;font-weight:900;width:36px;text-align:right;}
+.dest-card{background:var(--w);border-radius:var(--radl);border:1px solid var(--g3);padding:18px;}
+.dest-title{font-size:13px;font-weight:800;margin-bottom:12px;}
+.dest-item{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--g2);font-size:12px;}
+.dest-item:last-child{border-bottom:none;padding-bottom:0;}
+.di-icon{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;}
+.di-g{background:var(--g);color:var(--k);}
+.di-gray{background:var(--g2);color:var(--g5);}
+.dest-name{flex:1;font-weight:600;}
+.dest-km{color:var(--g5);font-size:11px;font-weight:600;}
+
+/* TAB 4 FLEET */
+.fleet-bg{background:var(--k);min-height:calc(100vh - 54px);padding:20px 24px;}
+.fleet-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;}
+.fleet-title{font-size:20px;font-weight:900;color:var(--w);}
+.fleet-sub{font-size:12px;color:#555;margin-top:2px;}
+.fleet-actions{display:flex;gap:8px;}
+.f-btn{padding:8px 16px;border-radius:7px;border:1px solid var(--bd);background:var(--s);color:#666;font-size:12px;font-weight:700;cursor:pointer;font-family:var(--font);transition:all .15s;}
+.f-btn:hover{color:var(--w);border-color:#444;}
+.f-btn-g{background:var(--g);border-color:var(--g);color:var(--k);}
+.fleet-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px;}
+.fk{background:var(--s);border-radius:var(--rad);border:1px solid var(--bd);padding:16px 20px;}
+.fk-val{font-size:32px;font-weight:900;line-height:1;}
+.fk-g{color:var(--g);}
+.fk-r{color:var(--r);}
+.fk-a{color:var(--a);}
+.fk-w{color:var(--w);}
+.fk-lbl{font-size:10px;color:#555;text-transform:uppercase;letter-spacing:.06em;font-weight:700;margin-top:4px;}
+.fk-sub{font-size:11px;color:#444;margin-top:5px;}
+.fleet-body{display:grid;grid-template-columns:1fr 330px;gap:16px;}
+.veh-section-title{font-size:12px;font-weight:800;color:#555;text-transform:uppercase;letter-spacing:.07em;margin-bottom:12px;}
+.veh-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+.vc{background:var(--s);border-radius:var(--rad);border:1px solid var(--bd);padding:14px;cursor:pointer;transition:border-color .15s;}
+.vc:hover{border-color:var(--g);}
+.vc.vc-selected{border-color:var(--g);background:#0D1F00;}
+.vc-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+.vc-id{font-size:13px;font-weight:800;color:var(--w);}
+.vdot{width:9px;height:9px;border-radius:50%;}
+.vd-g{background:var(--g);box-shadow:0 0 8px var(--g);animation:pulse 2s infinite;}
+.vd-a{background:var(--a);}
+.vd-r{background:var(--r);box-shadow:0 0 8px var(--r);}
+.vd-off{background:#333;}
+.vc-driver{font-size:11px;color:#555;margin-bottom:10px;}
+.vc-brow{display:flex;align-items:center;gap:7px;margin-bottom:7px;}
+.vc-bpct{font-size:12px;font-weight:800;color:var(--w);width:33px;flex-shrink:0;}
+.vc-bbar{flex:1;height:5px;background:var(--s2);border-radius:3px;overflow:hidden;}
+.vc-bfill{height:100%;border-radius:3px;transition:width .3s;}
+.vc-stats{display:flex;gap:14px;}
+.vcs{font-size:10px;color:#444;font-weight:600;}
+.vcs span{display:block;font-size:12px;font-weight:800;color:#888;margin-top:1px;}
+.fleet-right{display:flex;flex-direction:column;gap:12px;}
+.fr-card{background:var(--s);border-radius:var(--rad);border:1px solid var(--bd);padding:16px;}
+.fr-title{font-size:10px;font-weight:800;color:#444;text-transform:uppercase;letter-spacing:.08em;margin-bottom:14px;}
+.sav-ticker{text-align:center;padding:4px 0 12px;}
+.st-big{font-size:36px;font-weight:900;color:var(--g);line-height:1;}
+.st-sub{font-size:11px;color:#444;margin-top:4px;}
+.arr-row{display:flex;justify-content:space-between;font-size:11px;padding:7px 0;border-bottom:1px solid var(--bd);}
+.arr-row:last-child{border-bottom:none;}
+.arr-l{color:#555;font-weight:700;}
+.arr-v{font-weight:800;color:var(--w);}
+.arr-vg{color:var(--g);}
+.al-dark{display:flex;gap:8px;padding:9px;border-radius:8px;margin-bottom:8px;font-size:11px;line-height:1.5;font-weight:600;}
+.al-dark:last-child{margin-bottom:0;}
+.al-dr{background:#1F0808;border:1px solid #3D1010;color:#FF7777;}
+.al-da{background:#1F1500;border:1px solid #3D2800;color:#FFB84D;}
+.al-dg{background:#081A00;border:1px solid #153200;color:#8BDB3C;}
+.gb{background:var(--s2);border-radius:9px;padding:12px;border:1px solid #153200;display:flex;align-items:center;gap:12px;}
+.gb-ic{width:42px;height:42px;border-radius:8px;background:var(--g);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+.gb-title{font-size:12px;font-weight:800;color:var(--g);}
+.gb-sub{font-size:10px;color:#555;margin-top:2px;line-height:1.5;}
+/* Vehicle detail panel */
+.vdp{background:var(--s);border-radius:var(--rad);border:1px solid var(--g);padding:16px;animation:fu .2s ease;}
+.vdp-id{font-size:18px;font-weight:900;color:var(--w);margin-bottom:2px;}
+.vdp-driver{font-size:12px;color:#555;margin-bottom:14px;}
+.vdp-stat-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;}
+.vdp-stat{background:var(--s2);border-radius:8px;padding:10px;text-align:center;border:1px solid var(--bd);}
+.vdp-sv{font-size:20px;font-weight:900;color:var(--w);}
+.vdp-sl{font-size:9px;color:#444;font-weight:700;text-transform:uppercase;margin-top:2px;}
+.vdp-btn{width:100%;margin-bottom:8px;padding:10px;border-radius:8px;font-size:12px;font-weight:800;cursor:pointer;font-family:var(--font);border:none;transition:opacity .15s;}
+.vdp-btn:hover{opacity:.85;}
+.vdp-btn:last-child{margin-bottom:0;}
+.vdp-btn-g{background:var(--g);color:var(--k);}
+.vdp-btn-o{background:transparent;border:1.5px solid var(--bd);color:#888;}
+.vdp-btn-a{background:transparent;border:1.5px solid var(--a);color:var(--a);}
+
+/* TAB 5 SAVINGS */
+.sav-bg{background:var(--g1);min-height:calc(100vh - 54px);padding:24px;}
+.sav-wrap{max-width:980px;margin:0 auto;}
+.sav-grid{display:grid;grid-template-columns:340px 1fr;gap:22px;}
+.sav-input-card{background:var(--w);border-radius:var(--radl);border:1px solid var(--g3);padding:22px;}
+.si-title{font-size:19px;font-weight:900;margin-bottom:3px;}
+.si-sub{font-size:12px;color:var(--g5);margin-bottom:20px;}
+.sl-section{margin-bottom:20px;}
+.sl-hdr{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;}
+.sl-label{font-size:12px;font-weight:700;color:var(--g7);}
+.sl-val{font-size:18px;font-weight:900;color:var(--k);}
+.profile-badge{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--gl);border-radius:8px;border:1px solid var(--gm);margin-top:4px;}
+.pb-icon{font-size:20px;}
+.pb-text{font-size:11px;color:var(--gd);font-weight:700;line-height:1.5;}
+.sav-results{display:flex;flex-direction:column;gap:14px;}
+.sav-hero{background:var(--k);border-radius:var(--radl);padding:22px;}
+.sav-hero-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.shg{text-align:center;padding:4px 0;}
+.shg-lbl{font-size:9px;font-weight:800;color:#555;text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px;}
+.shg-val{font-size:30px;font-weight:900;color:var(--g);line-height:1;}
+.shg-sub{font-size:10px;color:#444;margin-top:3px;}
+.sav-compare{background:var(--w);border-radius:var(--radl);border:1px solid var(--g3);padding:20px;}
+.sc-title{font-size:13px;font-weight:800;margin-bottom:14px;}
+.sc-row{display:flex;align-items:center;gap:12px;margin-bottom:10px;}
+.sc-row:last-child{margin-bottom:0;}
+.sc-lbl{font-size:12px;font-weight:700;width:126px;flex-shrink:0;}
+.sc-barwrap{flex:1;height:14px;background:var(--g2);border-radius:7px;overflow:hidden;}
+.sc-bar{height:100%;border-radius:7px;transition:width .7s ease;}
+.scb-g{background:var(--g);}
+.scb-r{background:var(--r);}
+.sc-val{font-size:13px;font-weight:900;width:48px;text-align:right;}
+.sc-saving{margin-top:12px;padding:11px 14px;background:var(--gl);border-radius:8px;border:1px solid var(--gm);font-size:13px;font-weight:800;color:var(--gd);text-align:center;}
+.breakeven-card{background:var(--w);border-radius:var(--radl);border:1px solid var(--g3);padding:20px;}
+.be-title{font-size:13px;font-weight:800;margin-bottom:4px;}
+.be-sub{font-size:12px;color:var(--g5);margin-bottom:16px;}
+.be-track{height:34px;background:var(--g2);border-radius:9px;overflow:hidden;margin-bottom:10px;position:relative;}
+.be-fill{height:100%;background:var(--g);border-radius:9px;transition:width .9s ease;display:flex;align-items:center;padding-left:14px;min-width:60px;}
+.be-fill-text{font-size:11px;font-weight:800;color:var(--k);white-space:nowrap;}
+.be-pts{display:flex;justify-content:space-between;font-size:10px;color:var(--g4);font-weight:700;}
+.tree-card{background:var(--w);border-radius:var(--radl);border:1px solid var(--g3);padding:20px;}
+.tree-hdr{display:flex;align-items:baseline;gap:8px;margin-bottom:10px;}
+.tree-big{font-size:34px;font-weight:900;color:var(--g);}
+.tree-lbl{font-size:13px;font-weight:700;color:var(--g7);}
+.tree-grid{display:flex;flex-wrap:wrap;gap:3px;}
+.ti{font-size:18px;opacity:.12;transition:opacity .3s;}
+.ti.lit{opacity:1;}
+.tree-sub{font-size:11px;color:var(--g5);margin-top:10px;line-height:1.6;}
+.share-btn{width:100%;margin-top:14px;padding:11px;background:var(--gl);border:1.5px solid var(--gm);border-radius:8px;font-size:13px;font-weight:800;color:var(--gd);cursor:pointer;font-family:var(--font);transition:all .15s;}
+.share-btn:hover{background:var(--g);color:var(--k);border-color:var(--g);}
+
+/* RESOLVED ANIMATION */
+@keyframes resolveRow{from{opacity:1;max-height:60px;}to{opacity:0;max-height:0;transform:translateX(20px);}}
+.resolving{animation:resolveRow .4s ease forwards;}
+</style>
+</head>
+<body>
+
+<div id="toast-container"></div>
+
+<!-- NEW TICKET MODAL -->
+<div class="modal-overlay hidden" id="new-ticket-modal">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal('new-ticket-modal')">×</button>
+    <div class="modal-title">Raise New Ticket</div>
+    <div class="modal-sub">Complaint logged directly to live dashboard</div>
+    <div class="mf-label">Customer Name</div>
+    <input class="mf-input" id="nt-name" placeholder="e.g. Rohit Sharma" />
+    <div class="mf-label">Phone Number</div>
+    <input class="mf-input" id="nt-phone" placeholder="9XXXXXXXXX" />
+    <div class="mf-label">Issue</div>
+    <input class="mf-input" id="nt-issue" placeholder="Describe the problem..." />
+    <div class="mf-row">
+      <div style="flex:1">
+        <div class="mf-label">City</div>
+        <select class="mf-select" id="nt-city">
+          <option>Bengaluru</option><option>Delhi</option><option>Mumbai</option>
+          <option>Chennai</option><option>Hyderabad</option><option>Pune</option>
+        </select>
+      </div>
+      <div style="flex:1">
+        <div class="mf-label">Priority</div>
+        <select class="mf-select" id="nt-prio">
+          <option value="low">Low</option>
+          <option value="med" selected>Medium</option>
+          <option value="high">High</option>
+          <option value="crit">Critical</option>
+        </select>
+      </div>
+    </div>
+    <div class="mf-label">Vehicle Reg Number (optional)</div>
+    <input class="mf-input" id="nt-vin" placeholder="KA 01 EV 0000" />
+    <div class="modal-actions">
+      <button class="mab mab-o" onclick="closeModal('new-ticket-modal')">Cancel</button>
+      <button class="mab mab-g" onclick="submitTicket()">Submit Ticket →</button>
+    </div>
+  </div>
+</div>
+
+<nav class="nav">
+  <div class="logo-wrap"><span>OLA ELECTRIC</span><div class="logo-line"></div></div>
+  <div class="nav-div"></div>
+  <div class="nav-sub">2.0 Recovery Platform</div>
+  <div class="ntabs">
+    <button class="nt on" onclick="showTab('ops',this)">Complaint Hub</button>
+    <button class="nt" onclick="showTab('battery',this)">Battery Health</button>
+    <button class="nt" onclick="showTab('range',this)">Range Calculator</button>
+    <button class="nt" onclick="showTab('fleet',this)">Fleet Console</button>
+    <button class="nt" onclick="showTab('savings',this)">Savings</button>
+  </div>
+</nav>
+
+<!-- ═══ TAB 1: COMPLAINT HUB ═══ -->
+<div id="t-ops" class="tab">
+<div class="hub">
+  <div class="hub-sb">
+    <div class="sb-logo">
+      <div class="sb-page">Complaint Hub</div>
+      <div class="sb-tagline">Live · Phase 1 · Month 2</div>
+    </div>
+    <div class="sb-sec">Views</div>
+    <div class="sbi act" onclick="filterTickets('all',this)"><i class="ti ti-inbox"></i> All Tickets <span class="sbi-badge bb-n" id="sb-all-count">6</span></div>
+    <div class="sbi" onclick="filterTickets('critical',this)"><i class="ti ti-alert-circle"></i> At Risk / Breached <span class="sbi-badge bb-r" id="sb-crit-count">2</span></div>
+    <div class="sbi" onclick="filterTickets('open',this)"><i class="ti ti-inbox"></i> Open <span class="sbi-badge bb-a" id="sb-open-count">3</span></div>
+    <div class="sbi" onclick="filterTickets('resolved',this)"><i class="ti ti-circle-check"></i> Resolved Today <span class="sbi-badge bb-g" id="rc-sb">1,247</span></div>
+    <div class="sb-sec">Cities</div>
+    <div class="sbi"><i class="ti ti-map-pin"></i> Bengaluru <span class="sbi-badge bb-g">82%</span></div>
+    <div class="sbi"><i class="ti ti-map-pin"></i> Delhi NCR <span class="sbi-badge bb-a">68%</span></div>
+    <div class="sbi"><i class="ti ti-map-pin"></i> Mumbai <span class="sbi-badge bb-g">71%</span></div>
+    <div class="sbi"><i class="ti ti-map-pin"></i> Chennai <span class="sbi-badge bb-r">55%</span></div>
+    <div class="sbi"><i class="ti ti-map-pin"></i> Hyderabad <span class="sbi-badge bb-g">77%</span></div>
+    <div class="sb-sec">SLA Status</div>
+    <div class="sbi"><i class="ti ti-clock" style="color:var(--r)"></i> Breached <span class="sbi-badge bb-r" id="sb-breach">1</span></div>
+    <div class="sbi"><i class="ti ti-clock" style="color:var(--a)"></i> At Risk &lt;1h <span class="sbi-badge bb-a">1</span></div>
+    <div class="sbi"><i class="ti ti-clock" style="color:var(--g)"></i> Healthy <span class="sbi-badge bb-g">4</span></div>
+  </div>
+
+  <div class="hub-main">
+    <div class="hub-stats">
+      <div class="hst"><div class="hst-n" style="color:var(--g)" id="stat-rate">74%</div><div class="hst-l">Resolution Rate</div><div class="hst-s" style="color:var(--a)">Target: 80% · Month 6</div></div>
+      <div class="hst"><div class="hst-n" id="stat-time">26 hrs</div><div class="hst-l">Avg Resolution Time</div><div class="hst-s" style="color:var(--g)">↓ from 30+ days</div></div>
+      <div class="hst"><div class="hst-n" style="color:var(--g)">+18</div><div class="hst-l">NPS Score</div><div class="hst-s" style="color:var(--g)">↑ 30pts since crisis</div></div>
+      <div class="hst"><div class="hst-n" style="color:var(--r)" id="stat-ccpa">142</div><div class="hst-l">CCPA Escalations</div><div class="hst-s" style="color:var(--g)">↓ 98.7% vs 10,644</div></div>
+    </div>
+
+    <div class="hub-content">
+      <div class="ticket-area">
+        <div class="ta-hdr">
+          <div><div class="ta-title" id="ta-title-txt">Open Tickets</div><div class="ta-count" id="tc-count">sorted by SLA urgency</div></div>
+          <div class="ta-btns">
+            <button class="tbtn" onclick="openModal('new-ticket-modal')">＋ New Ticket</button>
+            <button class="tbtn tbtn-g" onclick="exportCSV()">Export CSV</button>
+          </div>
+        </div>
+        <table class="tkt-table">
+          <thead>
+            <tr>
+              <th>Priority</th><th>Ticket ID</th><th>Customer</th>
+              <th>Issue</th><th>City</th><th>SLA Remaining ↑</th>
+              <th>Assigned</th><th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="ticket-body"></tbody>
+        </table>
+        <div id="empty-state" style="display:none;text-align:center;padding:40px;color:var(--g5);">
+          <div style="font-size:32px;margin-bottom:8px;">✓</div>
+          <div style="font-weight:800;margin-bottom:4px;">All resolved!</div>
+          <div style="font-size:12px;">New tickets will appear here as they come in.</div>
+        </div>
+      </div>
+      <div class="tdp" id="tdp">
+        <div class="tdp-inner">
+          <div class="tdp-hdr">
+            <div style="font-size:13px;font-weight:800;">Ticket Detail</div>
+            <button class="tdp-close" onclick="closeDetail()">×</button>
+          </div>
+          <div id="tdp-content"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ═══ TAB 2: BATTERY HEALTH ═══ -->
+<div id="t-battery" class="tab" style="display:none;">
+<div class="batt-bg">
+  <div class="batt-grid">
+    <div class="batt-card">
+      <div class="batt-top">
+        <div>
+          <div class="batt-vehicle">OLA S1 Pro Gen 3</div>
+          <div class="batt-reg">KA 05 EV 7823 · MoveOS 6.2</div>
+        </div>
+        <div class="live-ind"><div class="ldot"></div> Live Health</div>
+      </div>
+      <div class="gauge-area">
+        <canvas id="battGauge" width="200" height="115" role="img" aria-label="Battery health gauge"></canvas>
+        <div id="battPctLabel" style="font-size:38px;font-weight:900;color:var(--g);margin-top:-4px;">78%</div>
+        <div class="gauge-stat" id="battStatusLabel">Good — Normal degradation for 14,200 km</div>
+      </div>
+      <div class="batt-readings">
+        <div class="br-item"><div class="br-val" id="battRange">124<span style="font-size:12px;"> km</span></div><div class="br-lbl">Est. Range</div></div>
+        <div class="br-item"><div class="br-val" id="battSoH">78<span style="font-size:12px;">%</span></div><div class="br-lbl">State of Health</div></div>
+        <div class="br-item"><div class="br-val" id="battLife">4.1<span style="font-size:12px;"> yr</span></div><div class="br-lbl">Life Left</div></div>
+      </div>
+      <div class="batt-odo">
+        <div class="bsl"><span>Odometer</span><span id="battKmLabel" style="color:var(--g);">14,200 km</span></div>
+        <input type="range" min="0" max="60000" value="14200" step="500" oninput="updateBatt(this.value)"/>
+        <div style="display:flex;justify-content:space-between;font-size:9px;color:#444;margin-top:2px;"><span>New</span><span>30,000 km</span><span>60,000 km</span></div>
+      </div>
+      <div class="charge-hist">
+        <div class="ch-hdr">Recent Charging Sessions</div>
+        <div class="ch-row"><span class="ch-date">Today</span><span class="ch-dur">1h 12m</span><div class="ch-btrack"><div class="ch-bfill" style="width:74%;"></div></div><span class="ch-pct">74%</span></div>
+        <div class="ch-row"><span class="ch-date">Yesterday</span><span class="ch-dur">0h 48m</span><div class="ch-btrack"><div class="ch-bfill" style="width:52%;"></div></div><span class="ch-pct">52%</span></div>
+        <div class="ch-row"><span class="ch-date">2 days ago</span><span class="ch-dur">2h 05m</span><div class="ch-btrack"><div class="ch-bfill" style="width:91%;"></div></div><span class="ch-pct">91%</span></div>
+        <div class="ch-row"><span class="ch-date">4 days ago</span><span class="ch-dur">1h 30m</span><div class="ch-btrack"><div class="ch-bfill" style="width:66%;"></div></div><span class="ch-pct">66%</span></div>
+      </div>
+    </div>
+
+    <div class="batt-right">
+      <div class="dark-card">
+        <div class="dc-title">Capacity Loss Breakdown</div>
+        <div class="dg-row"><span class="dg-label">Calendar aging</span><div class="dg-track"><div class="dg-fill" style="background:var(--r);" id="dg1"></div></div><span class="dg-val" id="dv1">–9%</span></div>
+        <div class="dg-row"><span class="dg-label">Charge cycles</span><div class="dg-track"><div class="dg-fill" style="background:var(--a);" id="dg2"></div></div><span class="dg-val" id="dv2">–7%</span></div>
+        <div class="dg-row"><span class="dg-label">High temp exposure</span><div class="dg-track"><div class="dg-fill" style="background:var(--a);" id="dg3"></div></div><span class="dg-val" id="dv3">–4%</span></div>
+        <div class="dg-row"><span class="dg-label">Fast charging</span><div class="dg-track"><div class="dg-fill" style="background:#3B82F6;" id="dg4"></div></div><span class="dg-val" id="dv4">–2%</span></div>
+        <div class="dg-row"><span class="dg-label">MoveOS recovery</span><div class="dg-track"><div class="dg-fill" style="background:var(--g);" id="dg5"></div></div><span class="dg-val" id="dv5" style="color:var(--g);">+3%</span></div>
+        <div style="padding-top:14px;margin-top:14px;border-top:1px solid var(--bd);display:flex;justify-content:space-between;font-size:12px;">
+          <span style="color:#555;font-weight:700;">Net health loss</span>
+          <span style="font-weight:900;color:var(--w);font-size:16px;" id="battNetLoss">–19%</span>
+        </div>
+      </div>
+
+      <div class="dark-card">
+        <div class="dc-title">Health vs Fleet</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;text-align:center;">
+          <div><div style="font-size:22px;font-weight:900;color:var(--g);" id="battYou">78%</div><div style="font-size:10px;color:#444;font-weight:700;margin-top:3px;">Your Vehicle</div></div>
+          <div><div style="font-size:22px;font-weight:900;color:#666;">76%</div><div style="font-size:10px;color:#444;font-weight:700;margin-top:3px;">Fleet Avg</div></div>
+          <div><div style="font-size:22px;font-weight:900;color:var(--w);">84%</div><div style="font-size:10px;color:#444;font-weight:700;margin-top:3px;">Top 10%</div></div>
+        </div>
+      </div>
+
+      <div class="dark-card">
+        <div class="dc-title">Health Projection (60 months)</div>
+        <div class="degradation-chart-wrap"><canvas id="degradChart"></canvas></div>
+        <div class="toggle-row">
+          <span class="toggle-label">Enable Smart Night Charging (MoveOS)</span>
+          <label class="toggle-switch">
+            <input type="checkbox" id="snc-toggle" onchange="toggleSmartCharging()"/>
+            <div class="ts-track"></div>
+            <div class="ts-thumb"></div>
+          </label>
+        </div>
+      </div>
+
+      <div class="dark-card">
+        <div class="dc-title">Smart Recommendations</div>
+        <div class="tip-item"><i class="ti ti-check ti-g"></i><span>Charge between <strong style="color:var(--w);">20–80%</strong> daily — saves ~12% degradation over 3 years</span></div>
+        <div class="tip-item"><i class="ti ti-check ti-g"></i><span>Smart Night Charging enabled — MoveOS auto-recovers <strong style="color:var(--w);" id="recovery-pct">3%</strong> over time</span></div>
+        <div class="tip-item"><i class="ti ti-alert-circle ti-a"></i><span>Reduce fast charging — you average <strong style="color:var(--w);">4×/week</strong>, recommended max 2×</span></div>
+        <button class="book-btn" onclick="bookSEC()">📅 Book SEC Inspection — 24hr Doorstep SLA</button>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ═══ TAB 3: RANGE CALCULATOR ═══ -->
+<div id="t-range" class="tab" style="display:none;">
+<div class="range-bg">
+  <div class="range-wrap">
+    <div style="margin-bottom:18px;"><div style="font-size:22px;font-weight:900;">Real Range Calculator</div><div style="font-size:13px;color:var(--g5);margin-top:3px;">"Sach Dikhaao" — real telemetry from 900,000 Ola vehicles. No lab numbers.</div></div>
+    <div class="range-grid">
+      <div class="white-card">
+        <div class="wc-title">Your riding profile</div>
+        <div class="wc-sub">All factors from actual fleet telemetry</div>
+        <div class="is-lbl">City</div>
+        <div class="togs">
+          <button class="tog sel" onclick="selTog(this,'city')">Bengaluru</button>
+          <button class="tog" onclick="selTog(this,'city')">Delhi</button>
+          <button class="tog" onclick="selTog(this,'city')">Mumbai</button>
+          <button class="tog" onclick="selTog(this,'city')">Chennai</button>
+          <button class="tog" onclick="selTog(this,'city')">Hyderabad</button>
+          <button class="tog" onclick="selTog(this,'city')">Pune</button>
+        </div>
+        <div class="is-lbl" style="margin-top:16px;">Riding Style</div>
+        <div class="togs">
+          <button class="tog" onclick="selTog(this,'style')">Eco</button>
+          <button class="tog sel" onclick="selTog(this,'style')">Normal</button>
+          <button class="tog" onclick="selTog(this,'style')">Sport</button>
+        </div>
+        <div class="is-lbl" style="margin-top:16px;">Load</div>
+        <div class="togs">
+          <button class="tog sel" onclick="selTog(this,'load')">Solo</button>
+          <button class="tog" onclick="selTog(this,'load')">+ Pillion</button>
+          <button class="tog" onclick="selTog(this,'load')">+ Cargo</button>
+        </div>
+        <div class="is-lbl" style="margin-top:16px;">Weather</div>
+        <div class="togs">
+          <button class="tog sel" onclick="selTog(this,'weather')">Pleasant</button>
+          <button class="tog" onclick="selTog(this,'weather')">Hot 35°C+</button>
+          <button class="tog" onclick="selTog(this,'weather')">Monsoon</button>
+          <button class="tog" onclick="selTog(this,'weather')">Cold &lt;15°C</button>
+        </div>
+        <div class="is-lbl" style="margin-top:16px;">Traffic</div>
+        <div class="togs">
+          <button class="tog" onclick="selTog(this,'traffic')">Free flowing</button>
+          <button class="tog sel" onclick="selTog(this,'traffic')">Mixed</button>
+          <button class="tog" onclick="selTog(this,'traffic')">Heavy stop-go</button>
+        </div>
+        <div class="is-lbl" style="margin-top:16px;">Model</div>
+        <div class="togs">
+          <button class="tog sel" onclick="selTog(this,'model')">S1 Air LFP</button>
+          <button class="tog" onclick="selTog(this,'model')">S1 Pro Gen 3</button>
+          <button class="tog" onclick="selTog(this,'model')">S1 X+</button>
+        </div>
+      </div>
+      <div class="range-results">
+        <div class="rr-hero">
+          <div class="rr-eyebrow">Your actual range on a full charge</div>
+          <div><span class="rr-big" id="rr-km">118</span><span class="rr-unit"> km</span></div>
+          <div class="rr-divider"></div>
+          <div class="rr-compare">
+            <div class="rrc-item"><div class="rrc-val rrc-claimed" id="rr-claimed">150 km</div><div class="rrc-lbl">Manufacturer claim</div></div>
+            <div style="width:1px;background:#333;"></div>
+            <div class="rrc-item"><div class="rrc-val rrc-real" id="rr-real">118 km</div><div class="rrc-lbl">Your real range</div></div>
+          </div>
+          <div style="font-size:12px;color:#444;margin-top:12px;text-align:center;" id="rr-gap-txt">Honest gap shown because transparency builds trust.</div>
+        </div>
+        <div class="rb-card">
+          <div class="rb-title">What's reducing your range</div>
+          <div class="rb-row"><span class="rb-lbl">Base range</span><div class="rb-track"><div class="rb-fill" style="width:100%;background:var(--g);"></div></div><span class="rb-val" style="color:var(--gd);" id="rb-base">150</span></div>
+          <div class="rb-row"><span class="rb-lbl">City traffic</span><div class="rb-track"><div id="rbd1" class="rb-fill" style="background:var(--r);width:0%;"></div></div><span class="rb-val" style="color:var(--r);" id="rbv1">–0</span></div>
+          <div class="rb-row"><span class="rb-lbl">Riding style</span><div class="rb-track"><div id="rbd2" class="rb-fill" style="background:var(--a);width:0%;"></div></div><span class="rb-val" style="color:var(--a);" id="rbv2">–0</span></div>
+          <div class="rb-row"><span class="rb-lbl">Load</span><div class="rb-track"><div id="rbd3" class="rb-fill" style="background:#3B82F6;width:0%;"></div></div><span class="rb-val" style="color:#3B82F6;" id="rbv3">–0</span></div>
+          <div class="rb-row"><span class="rb-lbl">Weather</span><div class="rb-track"><div id="rbd4" class="rb-fill" style="background:#9B59B6;width:0%;"></div></div><span class="rb-val" style="color:#9B59B6;" id="rbv4">–0</span></div>
+        </div>
+        <div class="dest-card">
+          <div class="dest-title">Can you reach these destinations today?</div>
+          <div id="dest-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ═══ TAB 4: FLEET CONSOLE ═══ -->
+<div id="t-fleet" class="tab" style="display:none;">
+<div class="fleet-bg">
+  <div class="fleet-header">
+    <div>
+      <div class="fleet-title">Fleet Console</div>
+      <div class="fleet-sub">Swiggy Partners · Bengaluru Zone A · <span id="fleet-total-count">247</span> vehicles · ₹2,500/mo per vehicle</div>
+    </div>
+    <div class="fleet-actions">
+      <button class="f-btn" onclick="exportFleetReport()">Export Report</button>
+      <button class="f-btn f-btn-g" onclick="addVehicle()">＋ Add Vehicle</button>
+    </div>
+  </div>
+
+  <div class="fleet-kpis">
+    <div class="fk"><div class="fk-val fk-w" id="fkpi-total">247</div><div class="fk-lbl">Total Fleet</div><div class="fk-sub">S1 Air LFP · ₹72k avg ASP</div></div>
+    <div class="fk"><div class="fk-val fk-g" id="fkpi-active">218</div><div class="fk-lbl">Active Now</div><div class="fk-sub">On route · avg 67km covered</div></div>
+    <div class="fk"><div class="fk-val fk-a" id="fkpi-charging">19</div><div class="fk-lbl">Charging</div><div class="fk-sub">Avg 22% battery · back in 1.2h</div></div>
+    <div class="fk"><div class="fk-val fk-r" id="fkpi-alert">10</div><div class="fk-lbl">Service Due</div><div class="fk-sub">SEC auto-assigned · 24hr SLA</div></div>
+  </div>
+
+  <div class="fleet-body">
+    <div>
+      <div class="veh-section-title">Live Vehicle Status — click any vehicle for details</div>
+      <div class="veh-grid" id="veh-grid"></div>
+    </div>
+    <div class="fleet-right">
+      <div id="vehicle-detail-panel">
+        <div class="fr-card">
+          <div class="fr-title">Monthly Fuel Savings</div>
+          <div class="sav-ticker"><div class="st-big" id="fleet-sav">₹4,12,840</div><div class="st-sub">saved vs petrol fleet this month</div></div>
+          <div class="arr-row"><span class="arr-l">Cost per km (Ola)</span><span class="arr-v">₹1.48</span></div>
+          <div class="arr-row"><span class="arr-l">Cost per km (Petrol)</span><span class="arr-v">₹2.46</span></div>
+          <div class="arr-row"><span class="arr-l">CO₂ avoided</span><span class="arr-vg">18.4 tonnes</span></div>
+          <div class="arr-row"><span class="arr-l">Fleet SaaS ARR (50k target)</span><span class="arr-vg">₹150 Cr/yr</span></div>
+        </div>
+        <div class="fr-card">
+          <div class="fr-title">Active Alerts</div>
+          <div class="al-dark al-dr"><i class="ti ti-alert-triangle" style="flex-shrink:0;font-size:14px;"></i><div><strong>OLA-012, OLA-034:</strong> Motor temp alert. SEC dispatched. 24hr SLA active.</div></div>
+          <div class="al-dark al-da"><i class="ti ti-battery" style="flex-shrink:0;font-size:14px;"></i><div><strong>8 vehicles:</strong> Battery below 70% SoH. MoveOS OTA recalibration tonight.</div></div>
+          <div class="al-dark al-dg"><i class="ti ti-circle-check" style="flex-shrink:0;font-size:14px;"></i><div><strong>219 vehicles:</strong> All health parameters normal.</div></div>
+        </div>
+        <div class="fr-card">
+          <div class="fr-title">Green Delivery Badge</div>
+          <div class="gb">
+            <div class="gb-ic">🌿</div>
+            <div>
+              <div class="gb-title">Green Delivery · Powered by Ola</div>
+              <div class="gb-sub">Zero emissions. Every Swiggy order shows this badge. 1M+ daily impressions. "Green Delivery" campaign ₹18–25 Cr.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ═══ TAB 5: SAVINGS ═══ -->
+<div id="t-savings" class="tab" style="display:none;">
+<div class="sav-bg">
+  <div class="sav-wrap">
+    <div style="margin-bottom:18px;"><div style="font-size:22px;font-weight:900;">EV Savings Calculator</div><div style="font-size:13px;color:var(--g5);margin-top:3px;">"Desh Ka Scooter" — the ₹8,000/month argument, personalised.</div></div>
+    <div class="sav-grid">
+      <div class="sav-input-card">
+        <div class="si-title">Your Numbers</div>
+        <div class="si-sub">Adjust to match your daily life</div>
+        <div class="sl-section">
+          <div class="sl-hdr"><span class="sl-label">Daily distance</span><span class="sl-val" id="sl-km">100 km</span></div>
+          <input type="range" min="20" max="200" value="100" step="5" oninput="calcSav()" id="sv-km"/>
+          <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--g4);margin-top:3px;font-weight:600;"><span>20 km</span><span>100 km</span><span>200 km</span></div>
+        </div>
+        <div class="sl-section">
+          <div class="sl-hdr"><span class="sl-label">Working days/month</span><span class="sl-val" id="sl-days">26 days</span></div>
+          <input type="range" min="20" max="30" value="26" step="1" oninput="calcSav()" id="sv-days"/>
+          <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--g4);margin-top:3px;font-weight:600;"><span>20 days</span><span>26</span><span>30 days</span></div>
+        </div>
+        <div class="sl-section">
+          <div class="sl-hdr"><span class="sl-label">Petrol price</span><span class="sl-val" id="sl-petrol">₹95/L</span></div>
+          <input type="range" min="85" max="115" value="95" step="1" oninput="calcSav()" id="sv-petrol"/>
+          <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--g4);margin-top:3px;font-weight:600;"><span>₹85</span><span>₹100</span><span>₹115</span></div>
+        </div>
+        <div class="sl-section">
+          <div class="sl-hdr"><span class="sl-label">Petrol scooter mileage</span><span class="sl-val" id="sl-kmpl">55 km/L</span></div>
+          <input type="range" min="35" max="70" value="55" step="1" oninput="calcSav()" id="sv-kmpl"/>
+          <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--g4);margin-top:3px;font-weight:600;"><span>35 km/L</span><span>55</span><span>70 km/L</span></div>
+        </div>
+        <div class="sl-section">
+          <div class="sl-hdr"><span class="sl-label">Electricity cost</span><span class="sl-val" id="sl-elec">₹8/unit</span></div>
+          <input type="range" min="5" max="14" value="8" step="1" oninput="calcSav()" id="sv-elec"/>
+          <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--g4);margin-top:3px;font-weight:600;"><span>₹5 (home)</span><span>₹8</span><span>₹14 (hub)</span></div>
+        </div>
+        <div class="profile-badge">
+          <div class="pb-icon">🛵</div>
+          <div class="pb-text">Amit's profile from your slides:<br>100km/day · 26 days · Delhi · saves ₹8k+/mo</div>
+        </div>
+      </div>
+      <div class="sav-results">
+        <div class="sav-hero">
+          <div class="sav-hero-grid">
+            <div class="shg"><div class="shg-lbl">Monthly savings</div><div class="shg-val" id="sv-mon">₹7,960</div><div class="shg-sub">fuel you keep every month</div></div>
+            <div class="shg"><div class="shg-lbl">Annual savings</div><div class="shg-val" id="sv-ann">₹95,520</div><div class="shg-sub">per year in your pocket</div></div>
+            <div class="shg"><div class="shg-lbl">EV payback period</div><div class="shg-val" id="sv-pb">2.3 yrs</div><div class="shg-sub">on ₹85k S1 Air LFP</div></div>
+            <div class="shg"><div class="shg-lbl">10-year savings</div><div class="shg-val" id="sv-10yr">₹9.6L</div><div class="shg-sub">vs staying on petrol</div></div>
+          </div>
+        </div>
+        <div class="sav-compare">
+          <div class="sc-title">Cost per km — the real comparison</div>
+          <div class="sc-row"><span class="sc-lbl">Ola S1 Air LFP</span><div class="sc-barwrap"><div class="sc-bar scb-g" style="width:26%;"></div></div><span class="sc-val" style="color:var(--gd);">₹1.48</span></div>
+          <div class="sc-row"><span class="sc-lbl">Your petrol scooter</span><div class="sc-barwrap"><div class="sc-bar scb-r" id="sc-petrol-bar" style="width:63%;"></div></div><span class="sc-val" style="color:var(--r);" id="sc-petrol-val">₹2.46</span></div>
+          <div class="sc-saving" id="sc-saving-txt">Save ₹0.98 on every kilometre — that's ₹98 per 100 km</div>
+        </div>
+        <div class="breakeven-card">
+          <div class="be-title">Break-even timeline — S1 Air LFP at ₹85,000</div>
+          <div class="be-sub" id="be-sub">At your current savings rate, the vehicle pays for itself in 2.3 years</div>
+          <div class="be-track"><div class="be-fill" id="be-fill" style="width:35%;"><div class="be-fill-text" id="be-fill-txt">2.3 yrs ✓</div></div></div>
+          <div class="be-pts"><span>Buy day</span><span>1 yr</span><span>2 yr</span><span>3 yr</span><span>5 yr</span></div>
+        </div>
+        <div class="tree-card">
+          <div class="tree-hdr"><div class="tree-big" id="tree-count">9</div><div class="tree-lbl">trees equivalent CO₂ avoided/year</div></div>
+          <div class="tree-grid" id="tree-grid"></div>
+          <div class="tree-sub" id="tree-sub">Avoiding 2,244 kg of CO₂ annually.</div>
+          <button class="share-btn" onclick="shareResults()">📲 Share My Savings — WhatsApp / Copy Link</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+
+// ════════════ TOAST SYSTEM ════════════
+function toast(msg, type='g') {
+  const c = document.getElementById('toast-container');
+  const d = document.createElement('div');
+  const icons = {g:'ti ti-circle-check', r:'ti ti-alert-circle', a:'ti ti-info-circle'};
+  d.className = `toast toast-${type}`;
+  d.innerHTML = `<i class="${icons[type]||icons.g} toast-icon"></i><span>${msg}</span>`;
+  c.appendChild(d);
+  setTimeout(()=>{ d.classList.add('toast-out'); setTimeout(()=>d.remove(), 280); }, 3500);
+}
+
+function openModal(id){ document.getElementById(id).classList.remove('hidden'); }
+function closeModal(id){ document.getElementById(id).classList.add('hidden'); }
+
+// ════════════ TICKETS DATA ════════════
+let TICKETS = [
+  { id:'OLA-4821', prio:'crit', customer:'Anitha R.', issue:'MoveOS app disconnects mid-ride', city:'Chennai', slaMs:-45*60*1000, agent:'Karthik S.', agentInit:'KS', status:'esc', phone:'9841234567', vin:'OLA2024CH0821', created:'2h 18m ago', desc:'Customer reports MoveOS app losing Bluetooth mid-ride causing regenerative braking to cut out. Safety concern. 3rd occurrence this week.', timeline:[['Ticket opened via Ola app','2h 18m ago',true],['Auto-assigned — Chennai SEC Zone 2','2h 15m ago',true],['Karthik S. contacted customer','1h 42m ago',true],['Remote OTA diagnostics running','Now',true]]},
+  { id:'OLA-4820', prio:'high', customer:'Priya S.', issue:'Service appointment cancelled 3rd time', city:'Bengaluru', slaMs:42*60*1000, agent:'Suresh R.', agentInit:'SR', status:'prog', phone:'9880012345', vin:'OLA2024BG0820', created:'4h 02m ago', desc:'Customer had 3 consecutive service appointments cancelled for motor inspection. Doorstep visit now mandatory.', timeline:[['Ticket opened via WhatsApp','4h 02m ago',true],['Escalated to Priority queue','4h 00m ago',true],['Suresh R. (SEC) assigned · doorstep booked','2h 30m ago',true],['Confirmation SMS sent','2h 28m ago',true]]},
+  { id:'OLA-4819', prio:'high', customer:'Rajesh K.', issue:'Range drop 38% after OTA update 6.1.2', city:'Delhi', slaMs:3*60*60*1000+15*60*1000, agent:'Amit P.', agentInit:'AP', status:'prog', phone:'9810011234', vin:'OLA2024DL0819', created:'6h 45m ago', desc:'Verified telemetry shows 38% range reduction post OTA 6.1.2. Fleet-wide check initiated. May affect 1,200+ Delhi vehicles.', timeline:[['Ticket opened','6h 45m ago',true],['Telemetry pull requested','6h 40m ago',true],['Fleet-wide diagnostic initiated','5h 20m ago',true],['Patch candidate identified — pending QA','Now',false]]},
+  { id:'OLA-4818', prio:'med', customer:'Mohammed A.', issue:'Charging stuck at 72% on home charger', city:'Mumbai', slaMs:18*60*60*1000, agent:'Ravi M.', agentInit:'RM', status:'open', phone:'9820045678', vin:'OLA2024MB0818', created:'1h 10m ago', desc:'Home charger (Gen 2) stops at 72% consistently. Remote OTA fix likely viable.', timeline:[['Ticket opened via Ola app','1h 10m ago',true],['Auto-assigned — Mumbai SEC Andheri','1h 08m ago',true],['Awaiting agent contact','Pending',false]]},
+  { id:'OLA-4817', prio:'med', customer:'Kavita S.', issue:'Brakes feel soft — reduced response', city:'Hyderabad', slaMs:5*60*60*1000+22*60*1000, agent:'Venkat P.', agentInit:'VP', status:'open', phone:'9866712345', vin:'OLA2024HY0817', created:'3h 30m ago', desc:'Customer reports 20% longer brake travel. Physical inspection mandatory.', timeline:[['Ticket opened via website','3h 30m ago',true],['Assigned to HY Zone 1 SEC','3h 25m ago',true],['Venkat P. to visit tomorrow 10am','Booked',false]]},
+  { id:'OLA-4816', prio:'low', customer:'Sunil M.', issue:'Dashboard display flicker on startup', city:'Pune', slaMs:21*60*60*1000, agent:'Pooja D.', agentInit:'PD', status:'open', phone:'9823456789', vin:'OLA2024PU0816', created:'30m ago', desc:'Intermittent display flicker on MoveOS 6 dashboard for 3-5 seconds on startup. OTA patch 6.1.4 resolves.', timeline:[['Ticket opened via Ola app','30m ago',true],['Auto-assigned — Pune SEC','28m ago',true],['OTA patch queued for tonight','Scheduled',false]]},
+];
+const RESOLVED_TICKETS = [];
+let activeFilter='all', selectedTicket=null, resolvedToday=1247, resolutionRate=74;
+
+const AGENTS = [
+  {name:'Karthik S.', init:'KS', city:'Chennai'},
+  {name:'Suresh R.', init:'SR', city:'Bengaluru'},
+  {name:'Amit P.', init:'AP', city:'Delhi'},
+  {name:'Ravi M.', init:'RM', city:'Mumbai'},
+  {name:'Venkat P.', init:'VP', city:'Hyderabad'},
+  {name:'Pooja D.', init:'PD', city:'Pune'},
+  {name:'Arjun N.', init:'AN', city:'Bengaluru'},
+  {name:'Meera K.', init:'MK', city:'Chennai'},
+];
+
+function fmtSla(ms) {
+  if(ms < 0){ const m=Math.abs(Math.round(ms/60000)); return {txt:`Breached ${m}m ago`,cls:'sla-breach'}; }
+  const h=Math.floor(ms/3600000), m=Math.floor((ms%3600000)/60000), s=Math.floor((ms%60000)/1000);
+  const cls = h<1?'sla-breach':h<6?'sla-warn':'sla-ok';
+  const txt = h>0?`${h}h ${String(m).padStart(2,'0')}m ${String(s).padStart(2,'0')}s`:`${m}m ${String(s).padStart(2,'0')}s`;
+  return {txt, cls};
+}
+
+function getFilteredTickets() {
+  if(activeFilter==='all') return TICKETS;
+  if(activeFilter==='critical') return TICKETS.filter(t=>t.slaMs<3600000);
+  if(activeFilter==='open') return TICKETS.filter(t=>t.status==='open');
+  if(activeFilter==='resolved') return RESOLVED_TICKETS;
+  return TICKETS;
+}
+
+function updateSidebarCounts() {
+  const el = (id,v)=>{ const e=document.getElementById(id); if(e) e.textContent=v; };
+  el('sb-all-count', TICKETS.length);
+  el('sb-crit-count', TICKETS.filter(t=>t.slaMs<3600000).length);
+  el('sb-open-count', TICKETS.filter(t=>t.status==='open').length);
+  el('rc-sb', resolvedToday.toLocaleString('en-IN'));
+}
+
+function renderTickets() {
+  const tbody=document.getElementById('ticket-body'); if(!tbody) return;
+  const filtered=getFilteredTickets();
+  const emptyState=document.getElementById('empty-state');
+  if(filtered.length===0){
+    tbody.innerHTML='';
+    if(emptyState) emptyState.style.display='block';
+    return;
+  }
+  if(emptyState) emptyState.style.display='none';
+  const prioMap={crit:'pd-c',high:'pd-h',med:'pd-m',low:'pd-l'};
+  const stMap={open:'sp-o Open',prog:'sp-p In Progress',esc:'sp-e Escalated',done:'sp-d Resolved'};
+  let html='';
+  filtered.forEach((t,i)=>{
+    const sla=fmtSla(t.slaMs);
+    const spParts=(stMap[t.status]||'sp-o Open').split(' ');
+    const isSelected=selectedTicket===t.id;
+    html+=`<tr onclick="openTicket('${t.id}')" class="${isSelected?'sel':''}" id="row-${t.id}">
+      <td><div class="pd ${prioMap[t.prio]||'pd-l'}" style="margin:0 auto;"></div></td>
+      <td style="font-weight:800;color:#333;font-size:11px;">${t.id}</td>
+      <td style="font-weight:700;">${t.customer}</td>
+      <td style="color:var(--g5);max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${t.issue}</td>
+      <td style="font-weight:600;">${t.city}</td>
+      <td><span class="sla ${sla.cls}" id="sla-${t.id}">${sla.txt}</span></td>
+      <td><div class="agent-chip"><div class="ac-av">${t.agentInit}</div>${t.agent}</div></td>
+      <td><span class="sp ${spParts[0]}">${spParts.slice(1).join(' ')}</span></td>
+    </tr>`;
+  });
+  tbody.innerHTML=html;
+  updateSidebarCounts();
+  document.getElementById('tc-count').textContent=`Showing ${filtered.length} ticket${filtered.length!==1?'s':''} · sorted by SLA`;
+}
+
+setInterval(()=>{
+  TICKETS.forEach(t=>{ t.slaMs-=1000; });
+  TICKETS.forEach(t=>{
+    const el=document.getElementById('sla-'+t.id);
+    if(el){ const s=fmtSla(t.slaMs); el.textContent=s.txt; el.className='sla '+s.cls; }
+  });
+}, 1000);
+
+function openTicket(id) {
+  selectedTicket=id;
+  const t=TICKETS.find(x=>x.id===id)||RESOLVED_TICKETS.find(x=>x.id===id);
+  if(!t) return;
+  renderTickets();
+  const dp=document.getElementById('tdp');
+  dp.classList.add('open');
+  const s=fmtSla(t.slaMs);
+  const prioNames={crit:'🔴 Critical',high:'🟠 High',med:'🔵 Medium',low:'🟢 Low'};
+  const tlHtml=t.timeline.map(([txt,time,done])=>`
+    <div class="tl-item">
+      <div class="tl-dot ${done?'tl-dot-g':'tl-dot-gray'}"></div>
+      <div><div class="tl-txt">${txt}</div><div class="tl-time">${time}</div></div>
+    </div>`).join('');
+
+  const isResolved=t.status==='done';
+  document.getElementById('tdp-content').innerHTML=`
+    <div class="tdp-tid">${t.id} · ${prioNames[t.prio]||t.prio} · ${t.city}</div>
+    <div class="tdp-issue">${t.issue}</div>
+    <table class="meta-table">
+      <tr><td>Customer</td><td>${t.customer}</td></tr>
+      <tr><td>Phone</td><td>${t.phone}</td></tr>
+      <tr><td>Vehicle</td><td style="font-size:11px;">${t.vin}</td></tr>
+      <tr><td>Opened</td><td>${t.created}</td></tr>
+      <tr><td>SLA</td><td><span class="sla ${s.cls}" style="font-size:11px;">${s.txt}</span></td></tr>
+      <tr><td>Assigned</td><td>${t.agent}</td></tr>
+    </table>
+    <div style="font-size:12px;color:var(--g5);line-height:1.7;padding:10px;background:var(--g1);border-radius:8px;margin-bottom:12px;">${t.desc}</div>
+    <div class="tl"><div class="tl-hdr">Activity Timeline</div>${tlHtml}</div>
+    ${!isResolved?`<div class="tdp-actions" id="ticket-actions">
+      <button class="tda tda-g" onclick="resolveTicket('${t.id}')">✓ Mark Resolved</button>
+      <button class="tda tda-o" onclick="showAgentPicker('${t.id}')">↗ Reassign Agent</button>
+      <button class="tda tda-r" onclick="escalateTicket('${t.id}')">⚡ Escalate to CCO</button>
+    </div>`:`<div style="padding:12px;background:var(--gl);border-radius:8px;text-align:center;font-size:13px;font-weight:800;color:var(--gd);margin-top:16px;">✓ Resolved</div>`}`;
+}
+
+function closeDetail() {
+  selectedTicket=null;
+  document.getElementById('tdp').classList.remove('open');
+  renderTickets();
+}
+
+function resolveTicket(id) {
+  const idx=TICKETS.findIndex(t=>t.id===id);
+  if(idx===-1) return;
+  const t=TICKETS[idx];
+  t.status='done';
+  // Animate row out
+  const row=document.getElementById('row-'+id);
+  if(row){ row.classList.add('resolving'); setTimeout(()=>{ TICKETS.splice(idx,1); RESOLVED_TICKETS.unshift({...t}); resolvedToday++; resolutionRate=Math.min(99,resolutionRate+1); updateResolutionRate(); closeDetail(); renderTickets(); },420); }
+  toast(`✓ ${t.id} resolved — ${t.customer} notified by SMS. Rate now ${Math.min(99,resolutionRate+1)}%`, 'g');
+}
+
+function updateResolutionRate() {
+  const el=document.getElementById('stat-rate');
+  if(el){ el.textContent=resolutionRate+'%'; el.style.color=resolutionRate>=80?'var(--g)':resolutionRate>=70?'var(--a)':'var(--r)'; }
+  updateSidebarCounts();
+}
+
+function escalateTicket(id) {
+  const t=TICKETS.find(x=>x.id===id); if(!t) return;
+  if(t.status==='esc'){ toast('Already escalated to CCO.','a'); return; }
+  t.status='esc';
+  t.prio='crit';
+  t.slaMs=Math.min(t.slaMs, 30*60*1000);
+  t.timeline.push(['Escalated to Chief Customer Officer — response SLA: 30 min','Just now',true]);
+  renderTickets();
+  openTicket(id);
+  toast(`⚡ ${t.id} escalated to CCO — 30-min response SLA triggered. CCPA auto-flag suppressed.`, 'r');
+}
+
+function showAgentPicker(id) {
+  // Remove existing picker
+  const existing=document.getElementById('agent-picker-popup');
+  if(existing) existing.remove();
+  const actions=document.getElementById('ticket-actions'); if(!actions) return;
+  const t=TICKETS.find(x=>x.id===id); if(!t) return;
+  const picker=document.createElement('div');
+  picker.id='agent-picker-popup';
+  picker.className='agent-picker';
+  picker.style.cssText='position:fixed;right:355px;top:50%;transform:translateY(-50%);z-index:7000;';
+  picker.innerHTML=AGENTS.map((a,i)=>`
+    <div class="ap-item" onclick="reassignAgent('${id}','${a.name}','${a.init}')">
+      <div class="ap-av ${i%3===0?'ap-av-r':i%3===1?'ap-av-a':''}">${a.init}</div>
+      <div><div style="font-size:12px;font-weight:800;">${a.name}</div><div style="font-size:10px;color:var(--g5);">${a.city} SEC</div></div>
+    </div>`).join('');
+  document.body.appendChild(picker);
+  setTimeout(()=>document.addEventListener('click',function dismissPicker(e){ if(!picker.contains(e.target)){ picker.remove(); document.removeEventListener('click',dismissPicker); }}, true),100);
+}
+
+function reassignAgent(id, name, init) {
+  const t=TICKETS.find(x=>x.id===id); if(!t) return;
+  const old=t.agent;
+  t.agent=name; t.agentInit=init;
+  t.status='prog';
+  t.timeline.push([`Reassigned from ${old} to ${name}`,'Just now',true]);
+  const picker=document.getElementById('agent-picker-popup');
+  if(picker) picker.remove();
+  renderTickets(); openTicket(id);
+  toast(`Ticket ${id} reassigned to ${name}. SMS sent to customer and agent.`, 'g');
+}
+
+function filterTickets(f, el) {
+  activeFilter=f;
+  document.querySelectorAll('.sbi').forEach(b=>b.classList.remove('act'));
+  el.classList.add('act');
+  selectedTicket=null;
+  document.getElementById('tdp').classList.remove('open');
+  const titles={all:'All Tickets',critical:'At Risk / Breached',open:'Open Tickets',resolved:'Resolved Today'};
+  document.getElementById('ta-title-txt').textContent=titles[f]||'Tickets';
+  renderTickets();
+}
+
+let ticketCounter=4815;
+function submitTicket() {
+  const name=document.getElementById('nt-name').value.trim();
+  const issue=document.getElementById('nt-issue').value.trim();
+  if(!name||!issue){ toast('Please fill in customer name and issue.','r'); return; }
+  ticketCounter++;
+  const prio=document.getElementById('nt-prio').value;
+  const city=document.getElementById('nt-city').value;
+  const vin=document.getElementById('nt-vin').value||`OLA2026${city.slice(0,2).toUpperCase()}${ticketCounter}`;
+  const slaMap={low:24*3600000,med:12*3600000,high:4*3600000,crit:2*3600000};
+  const agentMap={Bengaluru:'Arjun N.',Delhi:'Amit P.',Mumbai:'Ravi M.',Chennai:'Meera K.',Hyderabad:'Venkat P.',Pune:'Pooja D.'};
+  const initMap={Bengaluru:'AN',Delhi:'AP',Mumbai:'RM',Chennai:'MK',Hyderabad:'VP',Pune:'PD'};
+  const newT={
+    id:`OLA-${ticketCounter}`, prio, customer:name, issue,
+    city, slaMs:slaMap[prio]||12*3600000,
+    agent:agentMap[city]||'Arjun N.', agentInit:initMap[city]||'AN', status:'open',
+    phone:document.getElementById('nt-phone').value||'—', vin, created:'Just now',
+    desc:`Customer complaint: ${issue}`,
+    timeline:[['Ticket created via dashboard','Just now',true],['Auto-assigned to SEC','Just now',true]]
+  };
+  TICKETS.unshift(newT);
+  closeModal('new-ticket-modal');
+  ['nt-name','nt-phone','nt-issue','nt-vin'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; });
+  activeFilter='all'; document.querySelectorAll('.sbi').forEach((b,i)=>b.classList.toggle('act',i===0));
+  renderTickets();
+  toast(`Ticket OLA-${ticketCounter} created for ${name} — agent ${agentMap[city]} notified.`, 'g');
+}
+
+function exportCSV() {
+  const rows=[['Ticket ID','Customer','Issue','City','Priority','Status','Agent','SLA']];
+  TICKETS.forEach(t=>{ const s=fmtSla(t.slaMs); rows.push([t.id,t.customer,`"${t.issue}"`,t.city,t.prio,t.status,t.agent,s.txt]); });
+  const csv=rows.map(r=>r.join(',')).join('\n');
+  const a=document.createElement('a');
+  a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);
+  a.download=`ola_complaints_${new Date().toISOString().split('T')[0]}.csv`;
+  a.click();
+  toast('CSV exported — '+TICKETS.length+' tickets.', 'g');
+}
+
+// Live counter
+setInterval(()=>{
+  resolvedToday+=Math.floor(Math.random()*2)+1;
+  updateSidebarCounts();
+},4000);
+
+// ════════════ BATTERY HEALTH ════════════
+let battChartInst=null, smartChargingOn=false;
+
+function drawBattGauge(pct) {
+  const c=document.getElementById('battGauge'); if(!c) return;
+  const ctx=c.getContext('2d'); ctx.clearRect(0,0,200,115);
+  ctx.beginPath(); ctx.arc(100,108,82,Math.PI,2*Math.PI);
+  ctx.strokeStyle='#1E1E1E'; ctx.lineWidth=18; ctx.lineCap='round'; ctx.stroke();
+  const col=pct>75?'#73C41D':pct>50?'#F5A623':'#D0021B';
+  ctx.beginPath(); ctx.arc(100,108,82,Math.PI,Math.PI+(Math.PI*pct/100));
+  ctx.strokeStyle=col; ctx.lineWidth=18; ctx.lineCap='round'; ctx.stroke();
+}
+
+function updateDegradChart(h, km) {
+  const bonus=smartChargingOn?5:0;
+  const base=[h,h-3,h-6,h-8,h-10,h-14,h-18,h-22].map(v=>Math.max(40,Math.min(100,v+bonus)));
+  const fleetBase=[h-2,h-5,h-8,h-11,h-14,h-18,h-22,h-26].map(v=>Math.max(40,Math.min(100,v)));
+  const topBase=[h+6,h+4,h+2,h,h-2,h-5,h-8,h-11].map(v=>Math.max(40,Math.min(100,v)));
+  if(battChartInst){
+    battChartInst.data.datasets[0].data=base;
+    battChartInst.data.datasets[1].data=fleetBase;
+    battChartInst.data.datasets[2].data=topBase;
+    battChartInst.update('active');
+  }
+}
+
+function initDegradChart() {
+  const ctx=document.getElementById('degradChart'); if(!ctx) return;
+  if(battChartInst){ battChartInst.destroy(); battChartInst=null; }
+  battChartInst=new Chart(ctx,{
+    type:'line',
+    data:{
+      labels:['Now','6mo','12mo','18mo','24mo','36mo','48mo','60mo'],
+      datasets:[
+        {label:'Your vehicle',data:[78,75,72,70,68,64,60,56],borderColor:'#73C41D',backgroundColor:'rgba(115,196,29,0.08)',fill:true,tension:.4,pointRadius:4,pointBackgroundColor:'#73C41D',borderWidth:2.5},
+        {label:'Fleet average',data:[76,73,70,67,64,60,56,52],borderColor:'#444',borderDash:[4,4],fill:false,tension:.4,pointRadius:0,borderWidth:1.5},
+        {label:'Top 10%',data:[84,82,80,78,76,73,70,67],borderColor:'#2A2A2A',borderDash:[2,4],fill:false,tension:.4,pointRadius:0,borderWidth:1}
+      ]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{labels:{color:'#555',font:{size:10},boxWidth:14}}},
+      scales:{
+        x:{grid:{color:'#1A1A1A'},ticks:{color:'#444',font:{size:9}}},
+        y:{min:40,max:100,grid:{color:'#1A1A1A'},ticks:{color:'#444',font:{size:9},callback:v=>v+'%'}}
+      }
+    }
+  });
+}
+
+function updateBatt(km) {
+  const k=parseInt(km);
+  document.getElementById('battKmLabel').textContent=k.toLocaleString('en-IN')+' km';
+  const h=Math.max(52,Math.round(100-(k/60000)*42));
+  const col=h>75?'#73C41D':h>50?'#F5A623':'#D0021B';
+  document.getElementById('battPctLabel').textContent=h+'%';
+  document.getElementById('battPctLabel').style.color=col;
+  document.getElementById('battSoH').textContent=h+'%';
+  document.getElementById('battRange').innerHTML=Math.round(h*1.62)+'<span style="font-size:12px;"> km</span>';
+  document.getElementById('battLife').innerHTML=Math.max(0,(6-(k/10000))).toFixed(1)+'<span style="font-size:12px;"> yr</span>';
+  document.getElementById('battYou').textContent=h+'%';
+  const statuses=[[85,'Excellent — Better than 80% of Ola fleet'],[75,'Good — Normal degradation for this mileage'],[60,'Fair — OTA recalibration recommended'],[0,'Low — Book SEC inspection soon']];
+  document.getElementById('battStatusLabel').textContent=(statuses.find(x=>h>=x[0])||statuses.at(-1))[1]+' · '+k.toLocaleString('en-IN')+' km';
+  const loss=100-h;
+  const d1=Math.round(loss*.45),d2=Math.round(loss*.35),d3=Math.round(loss*.15),d4=Math.round(loss*.1);
+  [[d1,'dg1','dv1'],[d2,'dg2','dv2'],[d3,'dg3','dv3'],[d4,'dg4','dv4']].forEach(([v,bId,vId])=>{
+    const el=document.getElementById(bId); if(el) el.style.width=Math.min(100,v*2.5)+'%';
+    const vEl=document.getElementById(vId); if(vEl) vEl.textContent='–'+v+'%';
+  });
+  document.getElementById('battNetLoss').textContent='–'+loss+'%';
+  drawBattGauge(h);
+  updateDegradChart(h, k);
+}
+
+function toggleSmartCharging() {
+  smartChargingOn=document.getElementById('snc-toggle').checked;
+  const h=parseInt(document.getElementById('battSoH').textContent)||78;
+  updateDegradChart(h, 14200);
+  const recEl=document.getElementById('recovery-pct');
+  if(smartChargingOn){
+    if(recEl) recEl.textContent='5%';
+    toast('Smart Night Charging enabled — MoveOS will auto-recalibrate BMS nightly. Projection updated.', 'g');
+  } else {
+    if(recEl) recEl.textContent='3%';
+    toast('Smart Night Charging disabled.', 'a');
+  }
+}
+
+function bookSEC() {
+  toast('SEC inspection booked — doorstep visit confirmed within 24 hours. Technician: Suresh R. (Bengaluru Zone 2)', 'g');
+}
+
+// ════════════ RANGE CALCULATOR ════════════
+const togState={city:'Bengaluru',style:'Normal',load:'Solo',weather:'Pleasant',traffic:'Mixed',model:'S1 Air LFP'};
+const cityImpact={'Bengaluru':-10,'Delhi':-12,'Mumbai':-14,'Chennai':-8,'Hyderabad':-10,'Pune':-9};
+const styleImpact={'Eco':-5,'Normal':-15,'Sport':-30};
+const loadImpact={'Solo':0,'+ Pillion':-12,'+ Cargo':-20};
+const weatherImpact={'Pleasant':0,'Hot 35°C+':-15,'Monsoon':-10,'Cold <15°C':-20};
+const trafficImpact={'Free flowing':-5,'Mixed':-12,'Heavy stop-go':-22};
+const modelBase={'S1 Air LFP':150,'S1 Pro Gen 3':181,'S1 X+':115};
+const destinations=[
+  ['Koramangala to Airport','18'],['Office commute (18 km each way)','36'],
+  ['Cross-city errand run','52'],['Full day delivery shift (8 hrs)','90'],
+  ['Bengaluru to Mysuru','145'],['Inter-city highway (200+ km)','200']
+];
+
+function selTog(el, group) {
+  el.parentElement.querySelectorAll('.tog').forEach(t=>t.classList.remove('sel'));
+  el.classList.add('sel');
+  togState[group]=el.textContent.trim();
+  calcRange();
+}
+
+function calcRange() {
+  const base=modelBase[togState.model]||150;
+  const ci=cityImpact[togState.city]||0;
+  const si=styleImpact[togState.style]||0;
+  const li=loadImpact[togState.load]||0;
+  const wi=weatherImpact[togState.weather]||0;
+  const ti=trafficImpact[togState.traffic]||0;
+  const result=Math.max(55,base+ci+si+li+wi+ti);
+  document.getElementById('rr-km').textContent=result;
+  document.getElementById('rr-real').textContent=result+' km';
+  document.getElementById('rr-claimed').textContent=base+' km';
+  document.getElementById('rr-gap-txt').textContent=`Honest gap: ${base-result} km shown because transparency builds trust.`;
+  const maxL=50;
+  [[Math.abs(ci),'rbd1','rbv1',ci],[Math.abs(si),'rbd2','rbv2',si],[Math.abs(li),'rbd3','rbv3',li],[Math.abs(wi),'rbd4','rbv4',wi]].forEach(([v,bId,vId,raw])=>{
+    const el=document.getElementById(bId); if(el) el.style.width=Math.min(100,v/maxL*100)+'%';
+    const vEl=document.getElementById(vId); if(vEl) vEl.textContent=(raw||0);
+  });
+  document.getElementById('rb-base').textContent=base;
+  const dl=document.getElementById('dest-list');
+  dl.innerHTML=destinations.map(([name,km])=>{
+    const d=parseInt(km); const ok=d<=result*0.95;
+    return `<div class="dest-item"><div class="di-icon ${ok?'di-g':'di-gray'}">${ok?'✓':'×'}</div><span class="dest-name">${name}</span><span class="dest-km">${km} km</span><span style="color:${ok?'var(--g)':'var(--g4)'};font-size:11px;font-weight:700;">${ok?'Reachable':'Out of range'}</span></div>`;
+  }).join('');
+}
+
+// ════════════ FLEET CONSOLE ════════════
+let VEHICLES=[
+  {id:'OLA-001',driver:'Amit K.',batt:82,km:34,speed:24,stat:'g'},
+  {id:'OLA-002',driver:'Raju M.',batt:61,km:67,speed:31,stat:'g'},
+  {id:'OLA-007',driver:'Suresh P.',batt:22,km:89,speed:0,stat:'a'},
+  {id:'OLA-012',driver:'Venkat R.',batt:55,km:41,speed:0,stat:'r'},
+  {id:'OLA-018',driver:'Krishna B.',batt:74,km:23,speed:18,stat:'g'},
+  {id:'OLA-023',driver:'Praveen S.',batt:39,km:112,speed:27,stat:'g'},
+  {id:'OLA-031',driver:'Sunil T.',batt:88,km:15,speed:34,stat:'g'},
+  {id:'OLA-044',driver:'Arun C.',batt:11,km:98,speed:0,stat:'a'},
+  {id:'OLA-056',driver:'Raj N.',batt:67,km:54,speed:22,stat:'g'},
+];
+let selectedVehicle=null, vehicleCounter=60;
+
+function battCol(b){ return b>50?'var(--g)':b>25?'var(--a)':'var(--r)'; }
+function statLabel(s){ return s==='g'?'Active':s==='a'?'Charging':'Service Alert'; }
+
+function renderFleet() {
+  const g=document.getElementById('veh-grid'); if(!g) return;
+  g.innerHTML=VEHICLES.map(v=>`
+    <div class="vc ${selectedVehicle===v.id?'vc-selected':''}" onclick="selectVehicle('${v.id}')">
+      <div class="vc-top"><div class="vc-id">${v.id}</div><div class="vdot vd-${v.stat}"></div></div>
+      <div class="vc-driver">${v.driver}</div>
+      <div class="vc-brow"><span class="vc-bpct">${v.batt}%</span><div class="vc-bbar"><div class="vc-bfill" style="width:${v.batt}%;background:${battCol(v.batt)};"></div></div></div>
+      <div class="vc-stats">
+        <div class="vcs">Today<span>${v.km} km</span></div>
+        <div class="vcs">Speed<span>${v.speed>0?v.speed+' km/h':'Parked'}</span></div>
+        <div class="vcs">Status<span style="color:${v.stat==='g'?'var(--g)':v.stat==='a'?'var(--a)':'var(--r)'};">${statLabel(v.stat)}</span></div>
+      </div>
+    </div>`).join('');
+  // Update KPIs
+  const active=VEHICLES.filter(v=>v.stat==='g').length;
+  const charging=VEHICLES.filter(v=>v.stat==='a').length;
+  const alerts=VEHICLES.filter(v=>v.stat==='r').length;
+  const total=247+(VEHICLES.length-9);
+  ['fkpi-total','fleet-total-count'].forEach(id=>{ const el=document.getElementById(id); if(el) el.textContent=total; });
+  const ae=document.getElementById('fkpi-active'); if(ae) ae.textContent=218+(active-6);
+  const ce=document.getElementById('fkpi-charging'); if(ce) ce.textContent=19+(charging-2);
+  const ale=document.getElementById('fkpi-alert'); if(ale) ale.textContent=10+(alerts-1);
+}
+
+function selectVehicle(id) {
+  selectedVehicle=id;
+  const v=VEHICLES.find(x=>x.id===id); if(!v) return;
+  renderFleet();
+  const panel=document.getElementById('vehicle-detail-panel');
+  const dispatchBtn=v.stat==='r'?`<button class="vdp-btn vdp-btn-g" onclick="dispatchTechnician('${v.id}')">🔧 Dispatch Technician — 24hr SLA</button>`:'';
+  const alertBadge=v.stat==='r'?`<div style="background:#1F0808;border:1px solid #3D1010;color:#FF7777;padding:8px;border-radius:8px;font-size:11px;font-weight:700;margin-bottom:12px;">⚠ Motor temp alert — SEC auto-dispatched</div>`:``;
+  panel.innerHTML=`
+    <div class="vdp">
+      <div class="vdp-id">${v.id}</div>
+      <div class="vdp-driver">${v.driver} · <span style="color:${v.stat==='g'?'var(--g)':v.stat==='a'?'var(--a)':'var(--r)'};">${statLabel(v.stat)}</span></div>
+      ${alertBadge}
+      <div class="vdp-stat-row">
+        <div class="vdp-stat"><div class="vdp-sv" style="color:${battCol(v.batt)};">${v.batt}%</div><div class="vdp-sl">Battery</div></div>
+        <div class="vdp-stat"><div class="vdp-sv">${v.km} km</div><div class="vdp-sl">Today</div></div>
+        <div class="vdp-stat"><div class="vdp-sv">${v.speed>0?v.speed+' km/h':'—'}</div><div class="vdp-sl">Speed</div></div>
+        <div class="vdp-stat"><div class="vdp-sv">₹${(v.km*0.98).toFixed(0)}</div><div class="vdp-sl">Saved Today</div></div>
+      </div>
+      ${dispatchBtn}
+      <button class="vdp-btn vdp-btn-o" onclick="contactDriver('${v.id}')">📞 Contact ${v.driver.split(' ')[0]}</button>
+      <button class="vdp-btn vdp-btn-o" onclick="viewRoute('${v.id}')">🗺 View Route</button>
+      <button class="vdp-btn vdp-btn-a" onclick="closeVehicleDetail()">✕ Close</button>
+    </div>
+    <div class="fr-card" style="margin-top:12px;">
+      <div class="fr-title">Monthly Fuel Savings</div>
+      <div class="sav-ticker"><div class="st-big" id="fleet-sav">₹4,12,840</div><div class="st-sub">saved vs petrol fleet this month</div></div>
+      <div class="arr-row"><span class="arr-l">Cost per km (Ola)</span><span class="arr-v">₹1.48</span></div>
+      <div class="arr-row"><span class="arr-l">Cost per km (Petrol)</span><span class="arr-v">₹2.46</span></div>
+      <div class="arr-row"><span class="arr-l">CO₂ avoided</span><span class="arr-vg">18.4 tonnes</span></div>
+      <div class="arr-row"><span class="arr-l">Fleet SaaS ARR (50k target)</span><span class="arr-vg">₹150 Cr/yr</span></div>
+    </div>`;
+  // Restart ticker
+  startFleetTicker();
+}
+
+function closeVehicleDetail() {
+  selectedVehicle=null; renderFleet();
+  document.getElementById('vehicle-detail-panel').innerHTML=defaultFleetPanel();
+  startFleetTicker();
+}
+
+function dispatchTechnician(id) {
+  const v=VEHICLES.find(x=>x.id===id); if(!v) return;
+  v.stat='a';
+  toast(`Technician dispatched to ${v.driver} (${id}) — estimated arrival 45 min. SLA clock started.`, 'g');
+  selectVehicle(id);
+  renderFleet();
+}
+
+function contactDriver(id) {
+  const v=VEHICLES.find(x=>x.id===id); if(!v) return;
+  toast(`Calling ${v.driver}... (simulated — connect to Ola comms API in production)`, 'a');
+}
+
+function viewRoute(id) {
+  toast('Route tracking opened — GPS data from MoveOS telemetry layer.', 'g');
+}
+
+let newVehicleNum=60;
+const newDrivers=['Mohan P.','Ganesh R.','Vikram S.','Deepak T.','Sanjay M.','Rajan K.'];
+function addVehicle() {
+  newVehicleNum++;
+  const id=`OLA-0${newVehicleNum}`;
+  const driver=newDrivers[Math.floor(Math.random()*newDrivers.length)];
+  VEHICLES.push({id, driver, batt:95, km:0, speed:0, stat:'g'});
+  renderFleet();
+  toast(`${id} added to fleet — ${driver} onboarded. Contract: ₹2,500/month SaaS.`, 'g');
+}
+
+let fleetSavInterval=null, fleetSav=412840;
+function startFleetTicker() {
+  if(fleetSavInterval) clearInterval(fleetSavInterval);
+  fleetSavInterval=setInterval(()=>{
+    fleetSav+=Math.floor(Math.random()*50)+20;
+    const el=document.getElementById('fleet-sav');
+    if(el) el.textContent='₹'+fleetSav.toLocaleString('en-IN');
+  },3200);
+}
+
+function exportFleetReport() {
+  const lines=[
+    'OLA ELECTRIC FLEET CONSOLE — EXPORT REPORT',
+    `Generated: ${new Date().toLocaleString('en-IN')}`,
+    `Fleet: Swiggy Partners · Bengaluru Zone A`,
+    '',`Total Vehicles: ${VEHICLES.length+238}`,
+    `Active: ${218+VEHICLES.filter(v=>v.stat==='g').length-6}`,
+    `Charging: ${19+VEHICLES.filter(v=>v.stat==='a').length-2}`,
+    `Service Alert: ${10+VEHICLES.filter(v=>v.stat==='r').length-1}`,
+    '','VEHICLE STATUS:',
+    ...VEHICLES.map(v=>`${v.id} | ${v.driver} | Battery: ${v.batt}% | Today: ${v.km}km | ${statLabel(v.stat)}`),
+    '','FINANCIALS:',
+    `Monthly Savings vs Petrol: ₹${fleetSav.toLocaleString('en-IN')}`,
+    `CO2 Avoided: 18.4 tonnes`,
+    `SaaS ARR (50k vehicle target): ₹150 Crore/year`,
+    `Cost per km: ₹1.48 (EV) vs ₹2.46 (Petrol)`
+  ];
+  const blob=new Blob([lines.join('\n')],{type:'text/plain'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download=`fleet_report_${new Date().toISOString().split('T')[0]}.txt`; a.click();
+  toast('Fleet report downloaded.', 'g');
+}
+
+function defaultFleetPanel() {
+  return `
+    <div class="fr-card">
+      <div class="fr-title">Monthly Fuel Savings</div>
+      <div class="sav-ticker"><div class="st-big" id="fleet-sav">₹4,12,840</div><div class="st-sub">saved vs petrol fleet this month</div></div>
+      <div class="arr-row"><span class="arr-l">Cost per km (Ola)</span><span class="arr-v">₹1.48</span></div>
+      <div class="arr-row"><span class="arr-l">Cost per km (Petrol)</span><span class="arr-v">₹2.46</span></div>
+      <div class="arr-row"><span class="arr-l">CO₂ avoided</span><span class="arr-vg">18.4 tonnes</span></div>
+      <div class="arr-row"><span class="arr-l">Fleet SaaS ARR (50k target)</span><span class="arr-vg">₹150 Cr/yr</span></div>
+    </div>
+    <div class="fr-card">
+      <div class="fr-title">Active Alerts</div>
+      <div class="al-dark al-dr"><i class="ti ti-alert-triangle" style="flex-shrink:0;font-size:14px;"></i><div><strong>OLA-012:</strong> Motor temp alert. SEC dispatched. 24hr SLA active.</div></div>
+      <div class="al-dark al-da"><i class="ti ti-battery" style="flex-shrink:0;font-size:14px;"></i><div><strong>OLA-044:</strong> Battery below 15% SoH. MoveOS OTA recalibration tonight.</div></div>
+      <div class="al-dark al-dg"><i class="ti ti-circle-check" style="flex-shrink:0;font-size:14px;"></i><div><strong>7 vehicles:</strong> All parameters normal. Click any vehicle for details.</div></div>
+    </div>
+    <div class="fr-card">
+      <div class="fr-title">Green Delivery Badge</div>
+      <div class="gb"><div class="gb-ic">🌿</div><div>
+        <div class="gb-title">Green Delivery · Powered by Ola</div>
+        <div class="gb-sub">1M+ daily impressions. "Green Delivery" campaign at ₹18–25 Cr reach.</div>
+      </div></div>
+    </div>`;
+}
+
+// ════════════ SAVINGS CALCULATOR ════════════
+function calcSav() {
+  const km=parseInt(document.getElementById('sv-km').value);
+  const days=parseInt(document.getElementById('sv-days').value);
+  const petrol=parseInt(document.getElementById('sv-petrol').value);
+  const kmpl=parseInt(document.getElementById('sv-kmpl').value);
+  const elec=parseInt(document.getElementById('sv-elec').value);
+  document.getElementById('sl-km').textContent=km+' km';
+  document.getElementById('sl-days').textContent=days+' days';
+  document.getElementById('sl-petrol').textContent='₹'+petrol+'/L';
+  document.getElementById('sl-kmpl').textContent=kmpl+' km/L';
+  document.getElementById('sl-elec').textContent='₹'+elec+'/unit';
+  const mKm=km*days;
+  const petrolCost=(mKm/kmpl)*petrol;
+  const elecCost=(mKm/100)*3.5*elec;
+  const saving=Math.round(petrolCost-elecCost);
+  const annual=saving*12;
+  const pb=+(85000/annual).toFixed(1);
+  const pkm=(petrol/kmpl).toFixed(2);
+  const spkm=(pkm-1.48).toFixed(2);
+  const co2a=Math.round(mKm*0.062*12);
+  const trees=Math.max(1,Math.round(co2a/21000*100));
+  document.getElementById('sv-mon').textContent='₹'+saving.toLocaleString('en-IN');
+  document.getElementById('sv-ann').textContent='₹'+annual.toLocaleString('en-IN');
+  document.getElementById('sv-pb').textContent=pb+' yrs';
+  document.getElementById('sv-10yr').textContent='₹'+(annual*10/100000).toFixed(1)+'L';
+  document.getElementById('sc-petrol-val').textContent='₹'+pkm;
+  document.getElementById('sc-petrol-bar').style.width=Math.min(100,(pkm/3.5)*100)+'%';
+  document.getElementById('sc-saving-txt').textContent=`Save ₹${spkm} on every km — ₹${Math.round(spkm*100)} per 100 km`;
+  const pct=Math.min(95,Math.round((2/pb)*66));
+  document.getElementById('be-fill').style.width=pct+'%';
+  document.getElementById('be-fill-txt').textContent=pb+' yrs ✓';
+  document.getElementById('be-sub').textContent=`At your savings of ₹${saving.toLocaleString('en-IN')}/month, ₹85,000 S1 Air LFP pays for itself in ${pb} years`;
+  document.getElementById('tree-count').textContent=trees;
+  document.getElementById('tree-sub').textContent=`Avoiding ${co2a.toLocaleString('en-IN')} kg CO₂ annually — same as taking a petrol car off the road for ${Math.round(co2a/2100)} months.`;
+  const tg=document.getElementById('tree-grid'); tg.innerHTML='';
+  const show=Math.min(trees,35);
+  for(let i=0;i<35;i++) tg.innerHTML+=`<span class="ti${i<show?' lit':''}" aria-hidden="true">🌳</span>`;
+}
+
+function shareResults() {
+  const mon=document.getElementById('sv-mon').textContent;
+  const pb=document.getElementById('sv-pb').textContent;
+  const msg=`I'd save ${mon}/month on fuel with Ola S1 Air LFP — pays for itself in ${pb}! The Desh Ka Scooter math hits different. #OlaElectric`;
+  try {
+    navigator.clipboard.writeText(msg);
+    toast('Results copied! Paste into WhatsApp or share anywhere.', 'g');
+  } catch {
+    toast('Share text: "'+msg.slice(0,60)+'..."', 'g');
+  }
+}
+
+// ════════════ TAB SWITCHING ════════════
+function showTab(tab, btn) {
+  ['ops','battery','range','fleet','savings'].forEach(id=>{
+    document.getElementById('t-'+id).style.display=(id===tab)?'block':'none';
+  });
+  document.querySelectorAll('.nt').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  if(tab==='battery'){ setTimeout(()=>{ initDegradChart(); drawBattGauge(78); },120); }
+  if(tab==='range'){ setTimeout(calcRange,100); }
+  if(tab==='fleet'){ renderFleet(); startFleetTicker(); }
+  if(tab==='savings'){ setTimeout(calcSav,100); }
+}
+
+// ════════════ INIT ════════════
+renderTickets();
+calcSav();
+calcRange();
+startFleetTicker();
+setTimeout(()=>{ drawBattGauge(78); },200);
+
+</script>
+</body>
+</html>
